@@ -1,0 +1,6 @@
+{
+  "name": "Decision Drift Detector",
+  "description": "Atlassian Forge app & interactive Decision Ledger that captures explicit decisions, detects contradiction drift in Jira issues with evidence, and traces decision lineage via Rovo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
