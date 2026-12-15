@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Clash Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-linen: #F2ECDD;
   --color-linen-soft: #F7F3E8;
@@ -20,6 +20,9 @@
   --color-forest-soft: #E5EFE8;
   --color-ochre: #92400E;
   --color-ochre-soft: #F4E9D6;
+
+  --ease-expo-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-quart-inout: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
@@ -27,6 +30,7 @@
     background-color: #F2ECDD;
     color: #0F2438;
     font-family: var(--font-sans);
+    font-weight: 500;
     scroll-behavior: smooth;
   }
 
@@ -56,38 +60,273 @@
 .editorial-headline {
   font-family: var(--font-display);
   text-wrap: balance;
-  letter-spacing: -0.01em;
-  word-spacing: 0.04em;
+  letter-spacing: -0.02em;
 }
 
-.font-display {
-  word-spacing: 0.04em;
-}
-
-.editorial-hairline {
-  border-color: #D4CBB8;
-}
-
-.nav-underline {
+/* Interactive card spotlight & elevation */
+.spotlight-card {
   position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    border-color 280ms var(--ease-expo-out),
+    box-shadow 360ms var(--ease-expo-out),
+    transform 360ms var(--ease-expo-out);
 }
 
-.nav-underline::after {
+.spotlight-card:hover {
+  box-shadow:
+    0 18px 36px -22px rgba(15, 36, 56, 0.28),
+    0 0 0 1px rgba(15, 36, 56, 0.08);
+}
+
+.spotlight-card::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 1.5px;
-  background-color: #0F2438;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(126, 178, 216, 0.34) 0%,
+    rgba(15, 36, 56, 0.08) 42%,
+    transparent 74%
+  );
+  transition: opacity 280ms var(--ease-expo-out);
 }
 
-.nav-underline:hover::after,
-.nav-underline[data-active="true"]::after {
-  transform: scaleX(1);
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(15, 36, 56, 0.65),
+    rgba(126, 178, 216, 0.45) 45%,
+    transparent 75%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 280ms var(--ease-expo-out);
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+.spotlight-card-dark::before {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(126, 178, 216, 0.34) 0%,
+    rgba(126, 178, 216, 0.1) 45%,
+    transparent 72%
+  );
+}
+
+.spotlight-card-dark::after {
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(126, 178, 216, 0.9),
+    rgba(242, 236, 221, 0.25) 45%,
+    transparent 75%
+  );
+}
+
+/* Hover corner brackets */
+.reticle-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition:
+    transform 360ms var(--ease-expo-out),
+    opacity 260ms var(--ease-expo-out);
+}
+
+.spotlight-card:hover .reticle-corner {
+  opacity: 1;
+  transform: translate(0, 0) !important;
+}
+
+/* Dual-layer vertical rolling button label */
+.kinetic-roll-clip {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+
+.kinetic-roll-primary,
+.kinetic-roll-clone {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 420ms var(--ease-expo-out), opacity 320ms var(--ease-expo-out);
+  will-change: transform;
+}
+
+.kinetic-roll-clone {
+  position: absolute;
+  inset: 0;
+  transform: translateY(115%);
+  opacity: 0.4;
+}
+
+.kinetic-roll-trigger:hover .kinetic-roll-primary,
+.kinetic-roll-trigger:focus-visible .kinetic-roll-primary {
+  transform: translateY(-115%);
+  opacity: 0.2;
+}
+
+.kinetic-roll-trigger:hover .kinetic-roll-clone,
+.kinetic-roll-trigger:focus-visible .kinetic-roll-clone {
+  transform: translateY(0%);
+  opacity: 1;
+}
+
+/* Link arrow hover shift */
+.kinetic-link .kinetic-arrow {
+  transition: transform 320ms var(--ease-expo-out);
+}
+
+.kinetic-link:hover .kinetic-arrow {
+  transform: translate(3.5px, -3.5px);
+}
+
+/* Continuous status marquee */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kinetic-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+  will-change: transform;
+}
+
+.kinetic-marquee-wrap:hover .kinetic-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Drift panel scan sweep */
+@keyframes driftScanBurst {
+  0% {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(620%);
+    opacity: 0;
+  }
+}
+
+.drift-scan-beam {
+  animation: driftScanBurst 950ms var(--ease-expo-out) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ambientRadarLoop {
+  0% {
+    transform: translateY(-140%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(780%);
+    opacity: 0;
+  }
+}
+
+.drift-radar-ambient {
+  animation: ambientRadarLoop 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Lineage rail traveling pulse */
+@keyframes lineagePacketTravel {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.lineage-pulse-packet {
+  animation: lineagePacketTravel 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  will-change: top, opacity;
+}
+
+/* View switch transition bar */
+@keyframes viewShutterSweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 1;
+  }
+  45% {
+    transform: scaleX(1);
+    transform-origin: left center;
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(1);
+    transform-origin: right center;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+    opacity: 0;
+  }
+}
+
+.view-shutter-bar {
+  animation: viewShutterSweep 780ms var(--ease-expo-out) forwards;
+  will-change: transform, opacity;
+}
+
+/* Shared timing curve */
+.expo-transition {
+  transition-timing-function: var(--ease-expo-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -98,5 +337,14 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .spotlight-card::before,
+  .spotlight-card::after,
+  .drift-radar-ambient,
+  .lineage-pulse-packet {
+    display: none;
+  }
+  .kinetic-marquee-track {
+    animation: none;
   }
 }

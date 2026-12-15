@@ -10,6 +10,12 @@ import {
   GitMerge,
   Terminal,
 } from 'lucide-react';
+import {
+  MagneticButton,
+  ScrambleText,
+  ScrollRule,
+  SpotlightSurface,
+} from './MotionPrimitives';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,13 +37,13 @@ export const ForgeArchitectureView: React.FC = () => {
       const blocks = gsap.utils.toArray<HTMLElement>('[data-spec-block]');
       gsap.fromTo(
         blocks,
-        { y: 16, opacity: 0 },
+        { y: 18, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.45,
-          stagger: 0.06,
-          ease: 'power3.out',
+          duration: 0.56,
+          stagger: 0.065,
+          ease: 'expo.out',
           clearProps: 'transform,opacity',
         }
       );
@@ -49,7 +55,7 @@ export const ForgeArchitectureView: React.FC = () => {
           {
             y: 0,
             duration: 0.45,
-            ease: 'power2.out',
+            ease: 'expo.out',
             immediateRender: false,
             clearProps: 'transform',
             scrollTrigger: {
@@ -78,14 +84,16 @@ export const ForgeArchitectureView: React.FC = () => {
   return (
     <div ref={gridRef} className="space-y-8">
       {/* Architecture Overview Header */}
-      <section
+      <SpotlightSurface
+        as="section"
         data-spec-block
         className="bg-[#F7F3E8] border border-[#D4CBB8] rounded-lg p-6 sm:p-8 space-y-3"
       >
-        <div className="font-mono text-xs text-[#4B5A6C]">
-          forge/manifest.yml · Custom UI + Forge Runtime
-        </div>
-        <h2 className="editorial-headline text-2xl font-semibold text-[#0F2438]">
+        <ScrambleText
+          text="forge/manifest.yml · Custom UI + Forge Runtime"
+          className="font-mono text-xs text-[#4B5A6C] font-semibold"
+        />
+        <h2 className="editorial-headline text-2xl font-bold text-[#0F2438]">
           Atlassian Forge App Architecture
         </h2>
         <p className="text-[15px] text-[#0F2438]/85 leading-relaxed max-w-[75ch]">
@@ -99,27 +107,32 @@ export const ForgeArchitectureView: React.FC = () => {
           </code>{' '}
           as the Forge Custom UI resource).
         </p>
-      </section>
+      </SpotlightSurface>
+
+      <ScrollRule />
 
       {/* 2x2 Architectural Spec Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <article
+        <SpotlightSurface
+          as="article"
+          tilt
+          reticle
           data-spec-block
-          className="bg-[#F7F3E8] border border-[#D4CBB8] rounded-lg p-6 sm:p-7 space-y-4"
+          className="bg-[#F7F3E8] border border-[#D4CBB8] hover:border-[#0F2438]/45 rounded-lg p-6 sm:p-7 space-y-4"
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4CBB8]">
-            <h3 className="font-display text-lg font-semibold text-[#0F2438]">
+            <h3 className="font-display text-lg font-bold text-[#0F2438]">
               01. Event Triggers (Capture &amp; Detect)
             </h3>
             <Cpu className="w-4 h-4 text-[#4B5A6C] shrink-0" aria-hidden="true" />
           </div>
           <ul className="space-y-2.5 text-sm text-[#0F2438]/90 leading-relaxed">
             <li>
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 avi:jira:created:issue
               </code>{' '}
               &amp;{' '}
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 avi:jira:updated:issue
               </code>{' '}
               →{' '}
@@ -128,61 +141,84 @@ export const ForgeArchitectureView: React.FC = () => {
               </code>
             </li>
             <li>
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 avi:jira:commented:issue
               </code>{' '}
               → parses{' '}
-              <code className="font-mono text-xs text-[#4B5A6C]">Decision:</code>{' '}
+              <code className="font-mono text-xs text-[#4B5A6C]">
+                Decision:
+              </code>{' '}
               blocks
             </li>
             <li>
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 avi:confluence:created:page
               </code>{' '}
               &amp;{' '}
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 updated:page
               </code>{' '}
               → parses Confluence decision pages
             </li>
           </ul>
-        </article>
+        </SpotlightSurface>
 
-        <article
+        <SpotlightSurface
+          as="article"
+          tilt
+          reticle
           data-spec-block
-          className="bg-[#F7F3E8] border border-[#D4CBB8] rounded-lg p-6 sm:p-7 space-y-4"
+          className="bg-[#F7F3E8] border border-[#D4CBB8] hover:border-[#0F2438]/45 rounded-lg p-6 sm:p-7 space-y-4"
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4CBB8]">
-            <h3 className="font-display text-lg font-semibold text-[#0F2438]">
+            <h3 className="font-display text-lg font-bold text-[#0F2438]">
               02. Jira UI &amp; Rovo Agent Modules
             </h3>
-            <Boxes className="w-4 h-4 text-[#4B5A6C] shrink-0" aria-hidden="true" />
+            <Boxes
+              className="w-4 h-4 text-[#4B5A6C] shrink-0"
+              aria-hidden="true"
+            />
           </div>
           <ul className="space-y-2.5 text-sm text-[#0F2438]/90 leading-relaxed">
             <li>
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 jira:issuePanel
               </code>{' '}
-              (<code className="font-mono text-xs text-[#4B5A6C]">decision-drift-panel</code>)
+              (
+              <code className="font-mono text-xs text-[#4B5A6C]">
+                decision-drift-panel
+              </code>
+              )
             </li>
             <li>
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 jira:issueAction
               </code>{' '}
-              (<code className="font-mono text-xs text-[#4B5A6C]">mark-issue-as-decision</code>)
+              (
+              <code className="font-mono text-xs text-[#4B5A6C]">
+                mark-issue-as-decision
+              </code>
+              )
             </li>
             <li>
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 jira:projectPage
               </code>{' '}
-              (<code className="font-mono text-xs text-[#4B5A6C]">decision-ledger-page</code>)
+              (
+              <code className="font-mono text-xs text-[#4B5A6C]">
+                decision-ledger-page
+              </code>
+              )
             </li>
             <li>
-              <code className="font-mono text-xs text-[#0F2438] font-bold">
+              <code className="font-mono text-xs text-[#0F2438] font-semibold">
                 rovo:agent
               </code>{' '}
-              (<code className="font-mono text-xs text-[#4B5A6C]">decision-historian-agent</code>)
-              +{' '}
+              (
+              <code className="font-mono text-xs text-[#4B5A6C]">
+                decision-historian-agent
+              </code>
+              ) +{' '}
               <code className="font-mono text-xs text-[#4B5A6C]">
                 trace-decision-lineage
               </code>{' '}
@@ -192,14 +228,17 @@ export const ForgeArchitectureView: React.FC = () => {
               </code>
             </li>
           </ul>
-        </article>
+        </SpotlightSurface>
 
-        <article
+        <SpotlightSurface
+          as="article"
+          tilt
+          reticle
           data-spec-block
-          className="bg-[#F7F3E8] border border-[#D4CBB8] rounded-lg p-6 sm:p-7 space-y-4"
+          className="bg-[#F7F3E8] border border-[#D4CBB8] hover:border-[#0F2438]/45 rounded-lg p-6 sm:p-7 space-y-4"
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4CBB8]">
-            <h3 className="font-display text-lg font-semibold text-[#0F2438]">
+            <h3 className="font-display text-lg font-bold text-[#0F2438]">
               03. Forge Storage Decision Ledger
             </h3>
             <Database
@@ -209,25 +248,28 @@ export const ForgeArchitectureView: React.FC = () => {
           </div>
           <p className="text-sm text-[#0F2438]/90 leading-relaxed">
             Stores structured Decision objects, immutable supersession links (
-            <code className="font-mono text-xs font-bold text-[#0F2438]">
+            <code className="font-mono text-xs font-semibold text-[#0F2438]">
               supersedes
             </code>{' '}
             /{' '}
-            <code className="font-mono text-xs font-bold text-[#0F2438]">
+            <code className="font-mono text-xs font-semibold text-[#0F2438]">
               supersededBy
             </code>
             ), and per-issue conflict flags via{' '}
             <code className="font-mono text-xs text-[#4B5A6C]">@forge/api</code>{' '}
             <code className="font-mono text-xs text-[#4B5A6C]">storage</code>.
           </p>
-        </article>
+        </SpotlightSurface>
 
-        <article
+        <SpotlightSurface
+          as="article"
+          tilt
+          reticle
           data-spec-block
-          className="bg-[#F7F3E8] border border-[#D4CBB8] rounded-lg p-6 sm:p-7 space-y-4"
+          className="bg-[#F7F3E8] border border-[#D4CBB8] hover:border-[#0F2438]/45 rounded-lg p-6 sm:p-7 space-y-4"
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4CBB8]">
-            <h3 className="font-display text-lg font-semibold text-[#0F2438]">
+            <h3 className="font-display text-lg font-bold text-[#0F2438]">
               04. Teamwork Graph (Stretch Hook)
             </h3>
             <GitMerge
@@ -236,7 +278,7 @@ export const ForgeArchitectureView: React.FC = () => {
             />
           </div>
           <p className="text-sm text-[#0F2438]/90 leading-relaxed">
-            <code className="font-mono text-xs text-[#0F2438] font-bold">
+            <code className="font-mono text-xs text-[#0F2438] font-semibold">
               forge/src/services/teamworkGraph.ts
             </code>{' '}
             models{' '}
@@ -250,11 +292,14 @@ export const ForgeArchitectureView: React.FC = () => {
             </code>{' '}
             so it degrades gracefully on standard tenants.
           </p>
-        </article>
+        </SpotlightSurface>
       </div>
 
-      {/* Deep Ink Navy Deployment CLI Strip */}
-      <section
+      {/* Deep Ink Navy Deployment CLI Strip with Dark Spotlight + Reticles */}
+      <SpotlightSurface
+        as="section"
+        dark
+        reticle
         data-spec-block
         className="bg-[#0F2438] text-[#F2ECDD] rounded-lg p-6 sm:p-7 space-y-4"
       >
@@ -263,29 +308,34 @@ export const ForgeArchitectureView: React.FC = () => {
             <Terminal className="w-4 h-4" aria-hidden="true" />
             <span>Deploy to Atlassian Cloud</span>
           </div>
-          <button
+          <MagneticButton
             type="button"
+            rollLabel="Copy Commands"
+            data-cursor-label="COPY"
             onClick={handleCopyCommands}
             className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-md border border-[#F2ECDD]/25 hover:bg-[#1B354F] text-[#F2ECDD] transition-colors cursor-pointer min-h-[36px]"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-[#7EB2D8]" aria-hidden="true" />
-                Copied
+                <Check
+                  className="w-3.5 h-3.5 text-[#7EB2D8]"
+                  aria-hidden="true"
+                />
+                <span>Copied</span>
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                Copy Commands
+                <span>Copy Commands</span>
               </>
             )}
-          </button>
+          </MagneticButton>
         </div>
 
         <pre className="font-mono text-xs sm:text-sm text-[#F2ECDD]/90 leading-7 overflow-x-auto">
           <code>{DEPLOY_COMMANDS}</code>
         </pre>
-      </section>
+      </SpotlightSurface>
     </div>
   );
 };

@@ -11,6 +11,12 @@ import {
   Search,
 } from 'lucide-react';
 import { Decision } from '../domain/driftEngine';
+import {
+  MagneticButton,
+  ScrambleText,
+  ScrollRule,
+  SpotlightSurface,
+} from './MotionPrimitives';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,6 +47,7 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
   const [componentsText, setComponentsText] = useState('infra, aws');
 
   const listRef = useRef<HTMLDivElement | null>(null);
+  const captureFormRef = useRef<HTMLFormElement | null>(null);
 
   const filtered = decisions.filter((d) => {
     if (filterStatus !== 'all' && d.status !== filterStatus) return false;
@@ -67,13 +74,13 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
       const cards = gsap.utils.toArray<HTMLElement>('[data-ledger-card]');
       gsap.fromTo(
         cards,
-        { y: 14, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.42,
-          stagger: 0.055,
-          ease: 'power3.out',
+          duration: 0.54,
+          stagger: 0.06,
+          ease: 'expo.out',
           clearProps: 'transform,opacity',
         }
       );
@@ -84,8 +91,8 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
           { y: 12 },
           {
             y: 0,
-            duration: 0.45,
-            ease: 'power2.out',
+            duration: 0.5,
+            ease: 'expo.out',
             immediateRender: false,
             clearProps: 'transform',
             scrollTrigger: {
@@ -100,6 +107,25 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
 
     return () => ctx.revert();
   }, [filtered.length, filterStatus]);
+
+  useEffect(() => {
+    if (!showCapture || !captureFormRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tween = gsap.fromTo(
+      captureFormRef.current,
+      { y: -10, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.42,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity',
+      }
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [showCapture]);
 
   const handleCapture = (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,7 +175,7 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
                   key={status}
                   type="button"
                   onClick={() => setFilterStatus(status)}
-                  className={`px-3.5 py-1.5 text-xs font-semibold capitalize rounded transition-colors whitespace-nowrap cursor-pointer min-h-[34px] ${
+                  className={`px-3.5 py-1.5 text-xs font-semibold capitalize rounded transition-colors duration-200 expo-transition whitespace-nowrap cursor-pointer min-h-[34px] ${
                     active
                       ? 'bg-[#0F2438] text-[#F2ECDD]'
                       : 'text-[#4B5A6C] hover:text-[#0F2438]'
@@ -162,32 +188,37 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
           </div>
         </div>
 
-        <button
+        <MagneticButton
           type="button"
+          rollLabel="Capture Block"
+          data-cursor-label="CAPTURE"
           onClick={() => setShowCapture((v) => !v)}
           className="inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-md bg-[#0F2438] hover:bg-[#1B354F] text-[#F2ECDD] transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[42px]"
         >
           <Plus className="w-4 h-4 text-[#7EB2D8]" aria-hidden="true" />
-          Capture Confluence Decision Block
-        </button>
+          <span>Capture Confluence Decision Block</span>
+        </MagneticButton>
       </div>
+
+      <ScrollRule />
 
       {/* Explicit Decision Capture Drawer */}
       {showCapture && (
         <form
+          ref={captureFormRef}
           onSubmit={handleCapture}
           className="bg-[#F7F3E8] border border-[#0F2438] rounded-lg p-6 sm:p-7 space-y-4"
         >
           <div className="flex items-center gap-2.5 pb-3 border-b border-[#D4CBB8]">
             <BookOpen className="w-4 h-4 text-[#0F2438]" aria-hidden="true" />
-            <h3 className="font-display text-base font-semibold text-[#0F2438]">
+            <h3 className="font-display text-base font-bold text-[#0F2438]">
               Explicit Decision Capture (Confluence / Jira &ldquo;Decision:&rdquo;
               Parser)
             </h3>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#4B5A6C] mb-1.5">
+            <label className="block text-xs font-semibold text-[#4B5A6C] mb-1.5">
               Decision Block Text
             </label>
             <textarea
@@ -200,7 +231,7 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#4B5A6C] mb-1.5">
+              <label className="block text-xs font-semibold text-[#4B5A6C] mb-1.5">
                 Decision Owner
               </label>
               <input
@@ -212,7 +243,7 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#4B5A6C] mb-1.5">
+              <label className="block text-xs font-semibold text-[#4B5A6C] mb-1.5">
                 Components (comma-separated)
               </label>
               <input
@@ -229,7 +260,7 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
             <button
               type="button"
               onClick={() => setShowCapture(false)}
-              className="text-xs font-medium px-3.5 py-2 text-[#4B5A6C] hover:text-[#0F2438] cursor-pointer min-h-[40px]"
+              className="text-xs font-semibold px-3.5 py-2 text-[#4B5A6C] hover:text-[#0F2438] cursor-pointer min-h-[40px]"
             >
               Cancel
             </button>
@@ -243,11 +274,11 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
         </form>
       )}
 
-      {/* Immutable Ledger Entries */}
+      {/* Immutable Ledger Entries with Cursor Spotlight */}
       <div ref={listRef} className="space-y-4">
         {filtered.length === 0 ? (
           <div className="bg-[#F7F3E8] border border-[#D4CBB8] rounded-lg p-10 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-[#0F2438]">
+            <p className="font-display text-lg font-bold text-[#0F2438]">
               No decisions match your current filter.
             </p>
             <p className="text-sm text-[#4B5A6C]">
@@ -267,21 +298,26 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
           </div>
         ) : (
           filtered.map((d) => (
-            <article
+            <SpotlightSurface
               key={d.id}
+              as="article"
+              tilt
+              reticle
               data-ledger-card
-              className={`border rounded-lg p-6 sm:p-7 space-y-4 transition-colors ${
+              className={`border rounded-lg p-6 sm:p-7 space-y-4 ${
                 d.status === 'superseded'
-                  ? 'bg-[#F4E9D6]/60 border-[#92400E]/30'
-                  : 'bg-[#F7F3E8] border-[#D4CBB8] hover:border-[#0F2438]/40'
+                  ? 'bg-[#F4E9D6]/65 border-[#92400E]/30 hover:border-[#92400E]/55'
+                  : 'bg-[#F7F3E8] border-[#D4CBB8] hover:border-[#0F2438]/45'
               }`}
             >
               {/* Clean Unboxed Metadata Header */}
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="font-mono font-bold text-[#0F2438] text-sm tabular-nums">
-                    {d.id}
-                  </span>
+                  <ScrambleText
+                    text={d.id}
+                    triggerKey={`${d.id}-${filterStatus}`}
+                    className="font-mono font-semibold text-[#0F2438] text-sm tabular-nums"
+                  />
                   <span aria-hidden="true" className="text-[#4B5A6C]">
                     ·
                   </span>
@@ -303,7 +339,10 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
                         ·
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono text-[#0F2438]">
-                        <GitBranch className="w-3.5 h-3.5 text-[#4B5A6C]" aria-hidden="true" />
+                        <GitBranch
+                          className="w-3.5 h-3.5 text-[#4B5A6C]"
+                          aria-hidden="true"
+                        />
                         Supersedes {d.supersedes}
                       </span>
                     </>
@@ -320,7 +359,9 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
                 </div>
 
                 <div className="text-[#4B5A6C]">
-                  <span className="text-[#0F2438] font-medium">{d.owner}</span>
+                  <span className="text-[#0F2438] font-semibold">
+                    {d.owner}
+                  </span>
                   {d.ownerRole ? <span> ({d.ownerRole})</span> : null}
                   <span className="mx-2" aria-hidden="true">
                     ·
@@ -330,7 +371,7 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
               </div>
 
               <div className="space-y-2">
-                <h3 className="editorial-headline text-xl font-semibold text-[#0F2438] leading-snug">
+                <h3 className="editorial-headline text-xl font-bold text-[#0F2438] leading-snug">
                   {d.title}
                 </h3>
                 <p className="text-[15px] text-[#0F2438]/85 leading-relaxed max-w-[75ch]">
@@ -358,13 +399,16 @@ export const DecisionLedgerView: React.FC<DecisionLedgerViewProps> = ({
                   href={d.sourceLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#0F2438] underline decoration-[#D4CBB8] underline-offset-4 hover:decoration-[#0F2438]"
+                  className="kinetic-link inline-flex items-center gap-1 font-semibold text-[#0F2438] underline decoration-[#D4CBB8] underline-offset-4 hover:decoration-[#0F2438]"
                 >
                   {d.sourceLabel}
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="kinetic-arrow w-3.5 h-3.5"
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
-            </article>
+            </SpotlightSurface>
           ))
         )}
       </div>
